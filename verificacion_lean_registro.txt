@@ -1,0 +1,17 @@
+﻿Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+=== VERIFICACION LEAN 4.36.0 + MATHLIB (SERIE, LEAN_NUM_THREADS=1, -j 1) ===
+FECHA_LOCAL_HONDA: 2026-12-23 15:41:33
+PAQUETE: 91_Teorema_30_Rama_Baja_Cota_Suma (Teorema #30 - rama_baja_cota_suma)
+--- Archivo 1: Teorema30RamaBajaCotaSuma.lean ---
+'CuadradosMagicos3x3.rama_baja_cota_suma' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_1: 0
+--- Archivo 2: Teorema30RamaBajaCotaSumaVerificado.lean ---
+'CuadradosMagicos3x3.rama_baja_cota_suma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema30Verificado.cota_suma_igualdad_y_salto_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema30Verificado.cota_suma_triangulo_y_norma_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema30Verificado.puente_divisibilidad_a_cota_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema30Verificado.puente_cadena_rama_baja_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema30Verificado.necesidad_y_testigos_teorema_30' depends on axioms: [propext]
+'MILO.Teorema30Verificado.teorema_30_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0

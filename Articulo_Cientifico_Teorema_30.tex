@@ -1,0 +1,146 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\refstepcounter{tablacnt}\par\vspace{3pt}\noindent\textbf{Tabla \thetablacnt:} #1\par\vspace{5pt}}
+\newtheorem{teorema}{Teorema}
+\newtheorem{lema}{Lema}
+\newtheorem{proposicion}{Proposición}
+
+\title{\textbf{Cota inferior arquimediana de la suma en la rama baja y su acoplamiento a la cadena de divisibilidad}\\[6pt]
+\large Teorema \#30 del Índice Maestro de MILO (\path{rama_baja_cota_suma})}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{23 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el contexto del problema abierto del cuadrado mágico $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas, ocho sumas mágicas iguales), se analiza y extiende el Teorema~\#30 del Índice Maestro de MILO (\path{rama_baja_cota_suma}, bloque base $N_1$--$N_2$, \path{FORMAL/CotasRamaBaja.lean}, líneas~18--22). Demostramos que, para cualesquiera enteros $R, f, R_1, M, S \in \mathbb{Z}$ con $R + f R_1 = 2M$, $M \neq 0$ y $S \mid M$, se satisface la cota inferior exacta $2|S| \le |R + f R_1|$. Ampliamos el resultado con cinco motores estructurales certificados en Lean~4.36.0 + Mathlib y comprobados independientemente en SymPy~1.14.0: (i) criterio exacto de igualdad ($|S| = |M|$) y salto a $4|S| \le |R + f R_1|$ en múltiplos propios ($|S| < |M|$); (ii) acoplamiento con la desigualdad triangular y la cota de norma $|R| < P$; (iii) puente completo desde la divisibilidad cruzada $MT = \pm HS$ (Teorema~\#29); (iv) enlace con la cadena completa de la rama baja hasta la cota cuadrática $I^2 < 2P(P - f|R_1| + B)$; y (v) necesidad de cada hipótesis mediante contraejemplos enteros exactos.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado mágico de cuadrados $3\times 3$, rama baja, cotas arquimedianas, divisibilidad exacta en $\mathbb{Z}$, niveles $N_1$--$N_2$ y $N_3$, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El problema del cuadrado mágico $3\times 3$ de cuadrados perfectos pregunta por la existencia de nueve enteros positivos y distintos $z_1^2, \dots, z_9^2$ ($\gcd = 1$) dispuestos en una matriz $3\times 3$ con sus ocho sumas (tres filas, tres columnas y dos diagonales) iguales a $3E$~\cite{bremner1999,cain2019,rome2022,auel2023}. Dentro del sistema MILO, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) fueron cerrados formalmente sobre una arquitectura modular en \path{FORMAL/}, cuyas cotas arquimedianas de la \emph{rama baja} (\path{FORMAL/CotasRamaBaja.lean}) también se reutilizan como herramientas básicas en el estudio del Nivel~3 ($N_3$, $\omega(E) = 3$).
+
+En dicha arquitectura, las relaciones de divisibilidad entre las proyecciones enteras de los ejes (como $S \mid M$ proveniente de la ecuación cruzada $MT = \pm HS$) deben traducirse en desigualdades cuantitativas que permitan acotar el tamaño de las componentes $(R, I)$ de la hipotenusa $R^2 + I^2 = P^2$. El Teorema~\#30 constituye el primer eslabón arquimediano de esa cadena.
+
+\begin{teorema}[Teorema \#30 de MILO, \path{rama_baja_cota_suma}]
+Sean $R, f, R_1, M, S \in \mathbb{Z}$. Si $R + f R_1 = 2M$, $M \neq 0$ y $S \mid M$, entonces
+\[
+2 |S| \le |R + f R_1|.
+\]
+Además, la igualdad se alcanza si y solo si $|S| = |M|$; si $|S| < |M|$ (es decir, $M$ es un múltiplo propio de $S$), la cota se duplica automáticamente a $4 |S| \le |R + f R_1|$.
+\end{teorema}
+
+\noindent\textbf{Delimitación honesta del alcance.} Este resultado certifica de forma incondicional la cota inferior arquimediana $2|S| \le |R + f R_1|$, su refinamiento $4|S| \le |R + f R_1|$ en múltiplos propios y su encaje completo en la cadena de la rama baja (\path{FORMAL/CotasRamaBaja.lean}). Forma parte de la infraestructura base que sustenta el cierre de los niveles $N_1$ y $N_2$; no cierra por sí solo el Nivel~3 ($N_3$) ni el problema general $9/9$ estrictamente positivo con $\omega(E) \ge 4$, los cuales permanecen abiertos.
+
+\section{Derivación aritmética, criterio de igualdad y salto en múltiplos propios}
+
+La demostración del Teorema~\#30 descansa en la monotonicidad del valor absoluto respecto de la divisibilidad en $\mathbb{Z} \setminus \{0\}$: si $S \mid M$ y $M \neq 0$, entonces existe $k \in \mathbb{Z}$ con $M = S k$ y $k \neq 0$, por lo cual $|k| \ge 1$ y en consecuencia
+\[
+|M| = |S| \cdot |k| \ge |S| \cdot 1 = |S|.
+\]
+A partir de $R + f R_1 = 2M$, la multiplicatividad del valor absoluto da $|R + f R_1| = |2M| = 2|M|$. Multiplicando $|S| \le |M|$ por $2 > 0$ resulta inmediatamente $2|S| \le 2|M| = |R + f R_1|$.
+
+\begin{proposicion}[Criterio exacto de igualdad y salto a $4|S|$, Motor 1]
+Bajo las hipótesis del Teorema~\#30:
+\begin{enumerate}
+  \item $2|S| = |R + f R_1|$ si y solo si $|S| = |M|$ (equivalentemente $M = \pm S$).
+  \item Si $|S| < |M|$, entonces $|k| \ge 2$ en $M = S k$, lo que fuerza $|M| \ge 2|S|$ y por ende $4|S| \le |R + f R_1|$.
+\end{enumerate}
+\end{proposicion}
+
+Este salto discreto es altamente efectivo en aplicaciones diofánticas: no existe ninguna zona intermedia entre $2|S|$ y $4|S|$ para el valor $|R + f R_1|$. Toda vez que una obstrucción modular o de paridad descarte $M = \pm S$, la cota inferior sobre $|R + f R_1|$ se duplica instantáneamente. La Tabla~1 ilustra el comportamiento exacto de la cota según el cociente $|k| = |M/S|$.
+
+\begin{center}
+{\small
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+Cociente $|k| = |M/S|$ & Testigo $(R, f, R_1, M, S)$ & $|R + f R_1|$ & $2|S|$ & $4|S|$ & Régimen \\
+\hline
+$|k| = 1$ & $(7, 3, 1, 5, 5)$ & $10$ & $10$ & $20$ & Igualdad exacta ($2|S|$) \\
+$|k| = 2$ & $(17, 3, 1, 10, 5)$ & $20$ & $10$ & $20$ & Salto exacto ($4|S|$) \\
+$|k| = 3$ & $(27, 3, 1, 15, 5)$ & $30$ & $10$ & $20$ & Holgura estricta ($6|S|$) \\
+\hline
+\end{tabular}
+}
+\tablacaption{Testigos enteros exactos del Teorema~\#30 y del salto en múltiplos propios.}
+\end{center}
+
+\section{Acoplamiento triangular y puente hacia la cadena de la rama baja}
+
+El valor estructural del Teorema~\#30 se manifiesta al encadenarlo con los demás teoremas de \path{FORMAL/CotasRamaBaja.lean} (Teoremas~\#29, \#31, \#32 y \#33).
+
+\begin{proposicion}[Puente divisibilidad $\to$ suma $\to$ cota de $I^2$, Motores 2--4]
+Sean $R, I, P, f, R_1, M, T, H, S, \mathrm{sgn}, B \in \mathbb{Z}$:
+\begin{enumerate}
+  \item \textbf{Triángulo y norma (Motor 2):} si $R + f R_1 = 2M$, $M \neq 0$, $S \mid M$ y $|R| < P$, entonces $2|S| \le |R| + |f|\cdot|R_1| < P + |f|\cdot|R_1|$.
+  \item \textbf{Puente desde \#29 (Motor 3):} si $R + f R_1 = 2M$, $M \neq 0$, $MT = \mathrm{sgn}\cdot H S$ y $\gcd(S, T) = 1$, entonces $S \mid M$ y $2|S| \le |R + f R_1|$.
+  \item \textbf{Cadena completa de la rama baja (Motor 4):} si $f > 0$, $P > 0$, $R + f R_1 = 2M$, $M \neq 0$, $S \mid M$, $|R + f R_1| \le B$, $R^2 + I^2 = P^2$ y $|R| < P$, entonces simultáneamente
+  \[
+  2|S| \le B,\qquad f|R_1| - B \le |R|,\qquad I^2 < 2P(P - f|R_1| + B).
+  \]
+\end{enumerate}
+\end{proposicion}
+
+En la tercera afirmación, la combinación de $2|S| \le |R + f R_1| \le B$ obliga a que la cota superior $B$ de la suma domine a $2|S|$, mientras que la desigualdad triangular inversa aplicada a $f R_1 = (R + f R_1) - R$ produce $f|R_1| - B \le |R|$. Al sustituir en la identidad pitagórica $I^2 = P^2 - R^2 = (P - |R|)(P + |R|)$ con $P + |R| < 2P$ y $0 < P - |R| \le P - f|R_1| + B$, se obtiene directamente el techo cuadrático sobre $I^2$ que cierra los rangos finitos de la rama baja.
+
+\noindent\textbf{Necesidad de las hipótesis (Motor 5).} Ambas condiciones $M \neq 0$ y $S \mid M$ son indispensables:
+\begin{itemize}
+  \item Sin $M \neq 0$: $(R, f, R_1, M, S) = (-2, 1, 2, 0, 5)$ cumple $-2 + 1\cdot 2 = 2\cdot 0$ y $5 \mid 0$, pero $2|5| = 10 > 0 = |-2 + 2|$.
+  \item Sin $S \mid M$: $(R, f, R_1, M, S) = (4, 1, 2, 3, 4)$ cumple $4 + 1\cdot 2 = 2\cdot 3$ y $3 \neq 0$, pero $4 \nmid 3$ y $2|4| = 8 > 6 = |4 + 2|$.
+\end{itemize}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+El paquete consta de dos módulos compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}) en Lean~4.36.0 + Mathlib: el extracto puro \path{Teorema30RamaBajaCotaSuma.lean} y el objetivo Lake \path{Teorema30RamaBajaCotaSumaVerificado.lean}, junto con la verificación independiente en SymPy~1.14.0 (\path{PRUEBAS/verificar_teorema_30_sympy.py}, salida \path{ALL_OK}). Todas las declaraciones compilaron con \path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}, \path{0 sorry}, \path{0 sorryAx}, sin \path{native_decide} y \path{LEAN_ACTIVOS: 0}. La Tabla~2 recoge las declaraciones y sus axiomas.
+
+\begin{center}
+{\small
+\begin{tabular}{|p{5.2cm}|p{4.9cm}|p{4.1cm}|}
+\hline
+\textbf{Declaración Lean 4} & \textbf{Contenido matemático} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{CuadradosMagicos3x3.rama_baja_cota_suma} & Teorema \#30 oficial: $2|S| \le |R + f R_1|$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{cota_suma_igualdad_y_salto_30} & Motor 1: igualdad $|S|=|M|$ y salto $4|S|$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{cota_suma_triangulo_y_norma_30} & Motor 2: cota triangular y $|R| < P$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{puente_divisibilidad_a_cota_30} & Motor 3: puente desde $MT = \pm HS$ (\#29) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{puente_cadena_rama_baja_30} & Motor 4: cadena completa hasta $I^2$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{necesidad_y_testigos_teorema_30} & Motor 5: contraejemplos y testigos exactos & \path{propext} \\
+\path{teorema_30_maestro} & Teorema Maestro unificado del paquete & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Correspondencia formal y axiomas certificados en Lean~4.36.0 + Mathlib para el Teorema~\#30.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} J.~Cain, \emph{The $3\times 3$ Magic Square of Squares}, manuscrito de síntesis y referencias, 2019.
+\bibitem{rome2022} N.~Rome y S.~Yamagishi, \emph{On the $3\times 3$ magic square of squares}, arXiv:2203.11284, 2022.
+\bibitem{auel2023} A.~Auel y N.~Singer, \emph{Magic squares of squares and rational points on surfaces}, preprint, 2023.
+\bibitem{milo30} G.~A.~Rojas Avilés, \emph{Módulo formal \path{FORMAL/CotasRamaBaja.lean} (líneas 18--22), Bloque Base N1--N2}, Proyecto MILO, 2026.
+\bibitem{demo30} G.~A.~Rojas Avilés, \emph{Demostración Completa del Teorema \#30 (\path{Demostracion_Completa_Teorema_30.pdf})}, Proyecto MILO, 2026.
+\end{thebibliography}
+
+\end{document}

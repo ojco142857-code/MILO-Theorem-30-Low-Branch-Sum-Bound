@@ -1,0 +1,32 @@
+================================================================================
+VERIFICACION FINAL FORMAL EN LEAN 4.36.0 + MATHLIB Y SYMPY 1.14.0
+Teorema #30 de MILO — Cota inferior de la suma en la rama baja (rama_baja_cota_suma)
+================================================================================
+
+Autor: Guillermo Antonio Rojas Aviles (MILO, Honda, Tolima, Colombia)
+Fecha local (Honda, Tolima): 2026-12-23 15:41:33 COT
+Fuente MILO: FORMAL/CotasRamaBaja.lean (lineas 18-22, Bloque Base N1-N2)
+Toolchain: leanprover/lean4:v4.36.0
+
+1. COMPILACION EN SERIE LEAN 4.36.0 + MATHLIB (LEAN_NUM_THREADS=1, -j 1)
+   - Teorema30RamaBajaCotaSuma.lean           : EXIT_CODE_1 = 0 (0 errores, 0 advertencias)
+   - Teorema30RamaBajaCotaSumaVerificado.lean : EXIT_CODE_2 = 0 (0 errores, 0 advertencias)
+   - LEAN_ACTIVOS al finalizar                : 0
+   - Conteo de sorry / sorryAx                : 0
+   - Conteo de native_decide                  : 0
+
+2. AXIOMAS CERTIFICADOS (#print axioms)
+   - CuadradosMagicos3x3.rama_baja_cota_suma                  : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema30Verificado.cota_suma_igualdad_y_salto_30   : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema30Verificado.cota_suma_triangulo_y_norma_30  : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema30Verificado.puente_divisibilidad_a_cota_30  : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema30Verificado.puente_cadena_rama_baja_30      : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema30Verificado.necesidad_y_testigos_teorema_30 : [propext]
+   - MILO.Teorema30Verificado.teorema_30_maestro              : [propext, Classical.choice, Quot.sound]
+
+3. VERIFICACION INDEPENDIENTE EN SYMPY 1.14.0
+   - Script: PRUEBAS/verificar_teorema_30_sympy.py
+   - Resultado: ALL_OK (identidad (P-|R|)(P+|R|)=P^2-R^2, testigos de igualdad 2|S|
+     y salto 4|S|, testigo completo de cadena rama baja y contraejemplos de necesidad).
+
+ESTADO FINAL: CERTIFICADO EN LIMPIO (0 errores, 0 sorry, axiomas estandar).

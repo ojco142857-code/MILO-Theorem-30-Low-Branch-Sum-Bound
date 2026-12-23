@@ -1,0 +1,194 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\refstepcounter{tablacnt}\par\vspace{3pt}\noindent\textbf{Tabla \thetablacnt:} #1\par\vspace{5pt}}
+
+\title{\textbf{Demostración Completa y Autocontenida del Teorema \#30 de MILO}\\[6pt]
+\large Cota inferior arquimediana de la suma en la rama baja (\path{rama_baja_cota_suma})}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{23 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y alcance del resultado}
+
+Este documento expone la demostración detallada, paso a paso y completamente autocontenida del \textbf{Teorema \#30} del Índice Maestro de MILO (\path{rama_baja_cota_suma}, bloque base $N_1$--$N_2$, fuente \path{FORMAL/CotasRamaBaja.lean}, líneas~18--22), junto con sus cinco motores estructurales y su certificación en Lean~4.36.0 + Mathlib. En el marco del problema del cuadrado mágico $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas, ocho sumas mágicas iguales), el Teorema~\#30 convierte la relación entera de divisibilidad $S \mid M$ (asociada a $R + f R_1 = 2M$) en la desigualdad arquimediana $2|S| \le |R + f R_1|$, pieza clave de la cadena de acotación de la rama baja.
+
+\noindent\textbf{Enunciado completo del Teorema \#30 (\path{rama_baja_cota_suma}).} Sean $R, f, R_1, M, S \in \mathbb{Z}$. Si se cumplen $R + f R_1 = 2M$, $M \neq 0$ y $S \mid M$, entonces
+\[
+2 |S| \le |R + f R_1|.
+\]
+
+\noindent\textbf{Motores estructurales incluidos en esta demostración:}
+\begin{enumerate}
+  \item \textbf{Motor 1 (\path{cota_suma_igualdad_y_salto_30}):} caracterización exacta de la igualdad ($2|S| = |R + f R_1| \iff |S| = |M|$) y salto a $4|S| \le |R + f R_1|$ cuando $|S| < |M|$.
+  \item \textbf{Motor 2 (\path{cota_suma_triangulo_y_norma_30}):} enlace con la desigualdad triangular y con la cota $|R| < P$ de la norma pitagórica $R^2 + I^2 = P^2$.
+  \item \textbf{Motor 3 (\path{puente_divisibilidad_a_cota_30}):} puente desde la divisibilidad cruzada $MT = \mathrm{sgn}\cdot HS$ con $\gcd(S, T) = 1$ (Teorema~\#29) hasta $2|S| \le |R + f R_1|$.
+  \item \textbf{Motor 4 (\path{puente_cadena_rama_baja_30}):} encadenamiento completo hasta $2|S| \le B$, $f|R_1| - B \le |R|$ y $I^2 < 2P(P - f|R_1| + B)$.
+  \item \textbf{Motor 5 (\path{necesidad_y_testigos_teorema_30}):} contraejemplos de necesidad para $M \neq 0$ y $S \mid M$, y testigos de optimalidad para $2|S|$ y $4|S|$.
+\end{enumerate}
+
+\noindent\textbf{Delimitación honesta del alcance.} El Teorema~\#30 y sus cinco motores certifican de manera incondicional la cota inferior $2|S| \le |R + f R_1|$, su salto discreto en múltiplos propios y su acoplamiento íntegro con la cadena de la rama baja en los niveles $N_1$--$N_2$. No resuelven por sí solos el cierre global de Nivel~3 ($N_3$) ni el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$.
+
+\section{Paso 1: Lema de monotonicidad del valor absoluto por divisibilidad}
+
+\noindent\textbf{Lema 1 (\path{abs_le_de_divisibilidad}).} \emph{Sean $m, n \in \mathbb{Z}$. Si $m \mid n$ y $n \neq 0$, entonces $|m| \le |n|$.}
+
+\noindent\emph{Demostración.} Por definición de divisibilidad en $\mathbb{Z}$, existe $k \in \mathbb{Z}$ tal que $n = m k$. Puesto que $n \neq 0$, necesariamente $k \neq 0$ (pues si $k = 0$ se tendría $n = m \cdot 0 = 0$, contradicción). Al tomar valores absolutos en $\mathbb{Z}$ y pasar a $\mathbb{N}$ mediante $|x| = \operatorname{natAbs}(x)$, resulta $\operatorname{natAbs}(n) = \operatorname{natAbs}(m) \cdot \operatorname{natAbs}(k)$ con $\operatorname{natAbs}(k) \ge 1$. Como $\operatorname{natAbs}(m) \ge 0$, multiplicar $1 \le \operatorname{natAbs}(k)$ por $\operatorname{natAbs}(m)$ produce
+\[
+\operatorname{natAbs}(m) \le \operatorname{natAbs}(m) \cdot \operatorname{natAbs}(k) = \operatorname{natAbs}(n),
+\]
+y al reinyectar en $\mathbb{Z}$ se concluye $|m| \le |n|$. $\square$
+
+\section{Paso 2: Demostración directa del Teorema \#30}
+
+Sean $R, f, R_1, M, S \in \mathbb{Z}$ tales que $R + f R_1 = 2M$, $M \neq 0$ y $S \mid M$.
+\begin{enumerate}
+  \item Aplicando el Lema~1 a $S \mid M$ y $M \neq 0$, obtenemos $|S| \le |M|$.
+  \item Como $2 > 0$, la multiplicatividad del valor absoluto sobre la igualdad $R + f R_1 = 2M$ da:
+  \[
+  |R + f R_1| = |2 M| = |2| \cdot |M| = 2 |M|.
+  \]
+  \item Multiplicando la desigualdad $|S| \le |M|$ por el entero no negativo $2$ se obtiene:
+  \[
+  2 |S| \le 2 |M| = |R + f R_1|.
+  \]
+\end{enumerate}
+Esto concluye la demostración del Teorema~\#30 oficial. $\square$
+
+\section{Paso 3: Criterio de igualdad y salto arquimediano en múltiplos propios (Motor 1)}
+
+Supongamos nuevamente $R + f R_1 = 2M$, $M \neq 0$ y $S \mid M$, de modo que $|R + f R_1| = 2|M|$.
+
+\noindent\textbf{(a) Criterio de igualdad.} Como $|R + f R_1| = 2|M|$, la igualdad $2|S| = |R + f R_1|$ equivale a $2|S| = 2|M|$, que tras cancelar el factor $2 \neq 0$ equivale exactamente a $|S| = |M|$ (es decir, $M = S$ o $M = -S$).
+
+\noindent\textbf{(b) Salto discreto a $4|S|$ cuando $|S| < |M|$.} Escribamos $M = S k$ con $k \in \mathbb{Z}$. Como $M \neq 0$, se tiene $k \neq 0$, luego $|k| \ge 1$. Si fuese $|k| = 1$, entonces $|M| = |S| \cdot |k| = |S|$, lo que contradice la hipótesis estricta $|S| < |M|$. Por tanto $|k| \ge 2$. Puesto que $|S| \ge 0$, al multiplicar $2 \le |k|$ por $|S|$ resulta
+\[
+2|S| \le |S| \cdot |k| = |M|.
+\]
+Multiplicando por $2$ y sustituyendo $2|M| = |R + f R_1|$, obtenemos finalmente:
+\[
+4|S| \le 2|M| = |R + f R_1|. \quad \square
+\]
+
+\section{Paso 4: Desigualdad triangular y puente desde la divisibilidad cruzada (Motores 2 y 3)}
+
+\noindent\textbf{Demostración del Motor 2 (\path{cota_suma_triangulo_y_norma_30}).} Por la desigualdad triangular en $\mathbb{Z}$ y la multiplicatividad del valor absoluto:
+\[
+|R + f R_1| \le |R| + |f R_1| = |R| + |f| \cdot |R_1|.
+\]
+Encadenando con el Teorema~\#30 ($2|S| \le |R + f R_1|$) se deduce $2|S| \le |R| + |f| \cdot |R_1|$. Si además $|R| < P$ (como sucede en toda terna pitagórica $R^2 + I^2 = P^2$ con $I \neq 0$ y $P > 0$), al sumar $|f|\cdot|R_1|$ a ambos miembros queda la cota estricta $2|S| < P + |f| \cdot |R_1|$. $\square$
+
+\noindent\textbf{Demostración del Motor 3 (\path{puente_divisibilidad_a_cota_30}).} Supongamos que $R + f R_1 = 2M$, $M \neq 0$, $MT = \mathrm{sgn}\cdot HS$ y $\gcd(S, T) = 1$ (en el sentido de identidad de Bézout \path{IsCoprime S T}, es decir, existen $u, v \in \mathbb{Z}$ tales que $u S + v T = 1$). De la ecuación $MT = (\mathrm{sgn}\cdot H) S$ se sigue inmediatamente $S \mid MT$. Por el lema de Euclides para elementos coprimos (\path{IsCoprime.dvd_of_dvd_mul_right}), como $\gcd(S, T) = 1$ y $S \mid MT$, concluimos $S \mid M$. Aplicando el Teorema~\#30 con $h_{\mathrm{dvd}} : S \mid M$, obtenemos directamente $2|S| \le |R + f R_1|$. $\square$
+
+\section{Paso 5: Cadena completa de la rama baja hasta $I^2$ (Motor 4)}
+
+Supongamos $f > 0$, $P > 0$, $R + f R_1 = 2M$, $M \neq 0$, $S \mid M$, $|R + f R_1| \le B$, $R^2 + I^2 = P^2$ y $|R| < P$.
+\begin{enumerate}
+  \item \textbf{Dominio sobre la cota $B$:} por el Teorema~\#30 y transitividad, $2|S| \le |R + f R_1| \le B$.
+  \item \textbf{Cota inferior sobre $|R|$:} escribimos $f R_1 = (R + f R_1) + (-R)$. Por la desigualdad triangular y $|-R| = |R|$:
+  \[
+  f |R_1| = |f R_1| \le |R + f R_1| + |R| \le B + |R| \implies f |R_1| - B \le |R|.
+  \]
+  \item \textbf{Techo cuadrático sobre $I^2$:} de $R^2 + I^2 = P^2$ y $|R|^2 = R^2$ factorizamos:
+  \[
+  I^2 = P^2 - R^2 = P^2 - |R|^2 = (P - |R|)(P + |R|).
+  \]
+  Como $|R| < P$, tenemos $0 < P - |R|$ y $P + |R| < 2P$. Además, de $f|R_1| - B \le |R|$ se sigue $P - |R| \le P - f|R_1| + B$. Multiplicando las desigualdades positivas resulta:
+  \[
+  I^2 = (P - |R|)(P + |R|) < (P - |R|)(2P) \le (P - f|R_1| + B)(2P) = 2P(P - f|R_1| + B). \quad \square
+  \]
+\end{enumerate}
+
+\noindent\textbf{Testigo aritmético completo y tabla de holguras (verificado en SymPy).} Para la terna pitagórica $(R, I, P) = (3, 4, 5)$ con $(f, R_1, M, S, B) = (1, 1, 2, 2, 4)$ se cumplen todas las hipótesis: $3^2 + 4^2 = 5^2$, $3 + 1\cdot 1 = 4 = 2\cdot 2$, $2 \mid 2$, $2|2| = 4 \le 4 = B$, $1\cdot 1 - 4 = -3 \le 3 = |R|$ y $I^2 = 16 < 2\cdot 5\cdot (5 - 1 + 4) = 80$. La Tabla~1 ilustra el comportamiento cuantitativo de la cadena completa de la rama baja sobre cuatro ternas pitagóricas primitivas distintas, confirmando tanto la validez de $2|S| \le |R + f R_1| \le B$ como la separación estricta del techo $2P(P - f|R_1| + B)$ respecto de $I^2$.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+Terna $(R, I, P)$ & $(f, R_1, M, S, B)$ & $2|S| \le |R+fR_1| \le B$ & $f|R_1|-B \le |R|$ & $I^2$ & $2P(P - f|R_1| + B)$ \\
+\hline
+$(3, 4, 5)$ & $(1, 1, 2, 2, 4)$ & $4 \le 4 \le 4$ & $-3 \le 3$ & $16$ & $80$ \\
+$(5, 12, 13)$ & $(1, 3, 4, 2, 8)$ & $4 \le 8 \le 8$ & $-5 \le 5$ & $144$ & $468$ \\
+$(15, 8, 17)$ & $(1, 5, 10, 5, 20)$ & $10 \le 20 \le 20$ & $-15 \le 15$ & $64$ & $1\,088$ \\
+$(7, 24, 25)$ & $(1, 3, 5, 5, 10)$ & $10 \le 10 \le 10$ & $-7 \le 7$ & $576$ & $1\,600$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Evaluación cuantitativa exacta de la cadena de la rama baja (Motor 4) en cuatro ternas pitagóricas primitivas.}
+\end{center}
+
+\noindent\textbf{Observación sobre el papel de \#30 en la arquitectura de MILO.} En el cierre formal de los niveles $N_1$ y $N_2$, las ecuaciones diofánticas de las parejas opuestas producen relaciones lineales $R + f R_1 = 2M$ en las que $M$ hereda un divisor grande $S$ procedente del cruce $MT = \mathrm{sgn}\cdot HS$ (Teorema~\#29). El Teorema~\#30 garantiza que la suma $|R + f R_1|$ no puede cancelarse por debajo de $2|S|$ (salvo colapso degenerado $M = 0$), y el Motor~1 refuerza esta barrera a $4|S|$ en cuanto se excluye el caso mínimo $M = \pm S$. De este modo, toda cota superior $B$ sobre $|R + f R_1|$ acota automáticamente $|S| \le B/2$ y empuja la desigualdad cuadrática sobre $I^2$, permitiendo eliminar rangos completos sin recurrir a búsquedas por fuerza bruta.
+
+\section{Paso 6: Necesidad de hipótesis, correspondencia formal y alcance honesto}
+
+La Tabla~2 recoge los contraejemplos y testigos exactos certificados por el Motor~5 (\path{necesidad_y_testigos_teorema_30}) y por \path{PRUEBAS/verificar_teorema_30_sympy.py}.
+
+\begin{center}
+{\small
+\begin{tabular}{|p{3.4cm}|p{5.8cm}|p{5.0cm}|}
+\hline
+\textbf{Caso evaluado} & \textbf{Tupla $(R, f, R_1, M, S)$} & \textbf{Verificación aritmética exacta} \\
+\hline
+Sin $M \neq 0$ & $(-2, 1, 2, 0, 5)$ & $-2 + 2 = 2\cdot 0$, $5 \mid 0$, pero $2|5| = 10 \not\le 0$ \\
+Sin $S \mid M$ & $(4, 1, 2, 3, 4)$ & $4 + 2 = 2\cdot 3$, $4 \nmid 3$, y $2|4| = 8 \not\le 6$ \\
+Igualdad exacta & $(7, 3, 1, 5, 5)$ & $7 + 3 = 10 = 2\cdot 5 = 2|5|$ \\
+Salto $4|S|$ & $(17, 3, 1, 10, 5)$ & $17 + 3 = 20 = 2\cdot 10 = 4|5|$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Contraejemplos de necesidad y testigos de optimalidad del Teorema~\#30.}
+\end{center}
+
+\noindent\textbf{Correspondencia táctica en Lean 4.36.0 + Mathlib.} Cada paso aritmético de la demostración anterior se refleja de forma directa en los dos módulos Lean del paquete, sin recurrir a evaluación nativa ni a axiomas no estándar:
+\begin{itemize}
+  \item El Lema~1 (\path{abs_le_de_divisibilidad}) traduce la divisibilidad entera a $\mathbb{N}$ mediante \path{Int.abs_eq_natAbs} y aplica \path{Int.natAbs_le_of_dvd_ne_zero}, evitando argumentos de signo ad hoc.
+  \item El Teorema~\#30 oficial (\path{rama_baja_cota_suma}) reescribe $R + f R_1 = 2M$, separa $|2M| = 2|M|$ por \path{abs_mul} y \path{abs_of_pos}, y concluye por monotonicidad multiplicativa (\path{mul_le_mul_of_nonneg_left}).
+  \item El Motor~1 (\path{cota_suma_igualdad_y_salto_30}) descompone $M = Sk$, descarta $k = 0$ usando $M \neq 0$ y prueba $2 \le |k|$ por contradicción cuando $|S| < |M|$, concluyendo $4|S| \le |R + f R_1|$ con \path{nlinarith} y \path{omega}.
+  \item Los Motores~2, 3 y 4 encadenan \path{abs_add_le}, \path{IsCoprime.dvd_of_dvd_mul_right} y \path{sq_abs} con la factorización $(P - |R|)(P + |R|) = I^2$ hasta cerrar el techo cuadrático sobre $I^2$.
+  \item El Motor~5 (\path{necesidad_y_testigos_teorema_30}) certifica los cuatro testigos y contraejemplos enteros de la Tabla~2 por decisión sintáctica pura (\path{decide}), dependiendo únicamente del axioma \path{propext}.
+\end{itemize}
+
+Todos los teoremas del paquete \path{91_Teorema_30_Rama_Baja_Cota_Suma} fueron compilados en serie en Lean~4.36.0 + Mathlib (\path{LEAN_NUM_THREADS=1}, \path{-j 1}) con \path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}, \path{0 sorry}, \path{0 sorryAx}, sin \path{native_decide} y \path{LEAN_ACTIVOS: 0}:
+
+\begin{center}
+{\small
+\begin{tabular}{|p{5.2cm}|p{4.9cm}|p{4.1cm}|}
+\hline
+\textbf{Declaración certificada} & \textbf{Papel en la demostración} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{CuadradosMagicos3x3.rama_baja_cota_suma} & Teorema \#30 oficial (Paso 2) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{cota_suma_igualdad_y_salto_30} & Motor 1: igualdad y salto $4|S|$ (Paso 3) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{cota_suma_triangulo_y_norma_30} & Motor 2: triángulo y $|R| < P$ (Paso 4) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{puente_divisibilidad_a_cota_30} & Motor 3: puente desde \#29 (Paso 4) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{puente_cadena_rama_baja_30} & Motor 4: cadena hasta $I^2$ (Paso 5) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{necesidad_y_testigos_teorema_30} & Motor 5: contraejemplos y testigos (Paso 6) & \path{propext} \\
+\path{teorema_30_maestro} & Teorema Maestro unificado del paquete & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Resumen completo de declaraciones y axiomas certificados en Lean~4.36.0 + Mathlib.}
+\end{center}
+
+\noindent\textbf{Cierre honesto de alcance.} Queda certificada formalmente la cota inferior arquimediana $2|S| \le |R + f R_1|$ del Teorema~\#30 junto con su salto discreto en múltiplos propios y su enlace completo con la cadena de la rama baja. El cierre global de Nivel~3 ($N_3$) y el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanecen abiertos.
+
+\end{document}
